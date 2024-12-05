@@ -39,7 +39,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-FILE *debugoutputpcmsamplefile;
+FILE *debugoutputpcmsamplefile = NULL;
 char debugbtoutputfilename [100] ;
 
 using base::FilePath;
@@ -91,8 +91,9 @@ void send_audio_data(void* audio_data) {
   }
 
   VLOG(2) << "bytes_read: " << bytes_read;
-
- fwrite(p_buf,1,bytes_read,debugoutputpcmsamplefile);
+   
+   if(debugoutputpcmsamplefile != NULL)
+		fwrite(p_buf,1,bytes_read,debugoutputpcmsamplefile);
 
   if (bytes_read < bytes_per_tick) {
     stats.media_read_total_underflow_bytes += bytes_per_tick - bytes_read;
@@ -379,13 +380,19 @@ void HearingAidAudioSource::Start(const CodecConfiguration& codecConfiguration,
   localAudioReceiver = audioReceiver;
 
   localtime_r(&t, &tm_cur);
-  sprintf(debugbtoutputfilename, "/data/misc/bluetooth/logs/audio_dump/hearaid_%04d%02d%02d%02d%02d%02d_%d_%d.pcm",tm_cur.tm_year+1900,tm_cur.tm_mon+1,tm_cur.tm_mday,tm_cur.tm_hour,tm_cur.tm_min,tm_cur.tm_sec,bit_rate,sample_rate);
+  sprintf(debugbtoutputfilename, "/data/misc/bluetooth/logs/hearaid_%04d%02d%02d%02d%02d%02d_%d_%d.pcm",tm_cur.tm_year+1900,tm_cur.tm_mon+1,tm_cur.tm_mday,tm_cur.tm_hour,tm_cur.tm_min,tm_cur.tm_sec,bit_rate,sample_rate);
   debugoutputpcmsamplefile = fopen (debugbtoutputfilename, "ab");
+  if(debugoutputpcmsamplefile == NULL){
+	  LOG(INFO) << __func__ << ": Hearing Aid stream file open fail";
+  }
 }
 
 void HearingAidAudioSource::Stop() {
   LOG(INFO) << __func__ << ": Hearing Aid Source Close";
-  fclose (debugoutputpcmsamplefile);
+  if(debugoutputpcmsamplefile !=NULL){
+	fclose (debugoutputpcmsamplefile);
+	debugoutputpcmsamplefile = NULL;
+  }
 
   localAudioReceiver = nullptr;
   if (bluetooth::audio::hearing_aid::is_hal_2_0_enabled()) {

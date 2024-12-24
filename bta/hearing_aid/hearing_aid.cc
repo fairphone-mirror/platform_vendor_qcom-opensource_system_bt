@@ -1164,6 +1164,7 @@ class HearingAidImpl : public HearingAid {
     }
 
     if (left == nullptr && right == nullptr) {
+	  VLOG(0) << __func__ << "left and right are all nullptr";
       HearingAidAudioSource::Stop();
       audio_running = false;
       encoder_state_release();
@@ -1378,6 +1379,7 @@ class HearingAidImpl : public HearingAid {
         DVLOG(2) << "GAP_EVT_CONN_CONGESTED";
 
         // TODO: make it into function
+		VLOG(0) << __func__ << "GAP_EVT_CONN_CONGESTED";
         HearingAidAudioSource::Stop();
         // TODO: kill the encoder only if all hearing aids are down.
         // g722_encode_release(encoder_state);
@@ -1823,6 +1825,7 @@ int HearingAid::GetDeviceCount() {
 void HearingAid::CleanUp() {
   // Must stop audio source to make sure it doesn't call any of callbacks on our
   // soon to be  null instance
+  VLOG(0) << __func__ << ;
   HearingAidAudioSource::Stop();
 
   HearingAidImpl* ptr = instance;
